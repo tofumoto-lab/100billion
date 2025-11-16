@@ -3,130 +3,152 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Buwaya Snake</title>
+<title>Buwaya Snake — Gameboy Edition</title>
 <style>
-  :root {
-    --neon: #00ff66;
-    --muted: #9aa0a6;
-    --panel-bg: rgba(0,0,0,0.05);
-    --btn-bg: linear-gradient(180deg,#0f2 0%,#0b7 100%);
-    --btn-secondary: linear-gradient(180deg,#333,#222);
-  }
+:root {
+  --neon: #00ff66;
+  --muted: #9aa0a6;
+  --panel-bg: rgba(0,0,0,0.05);
+  --btn-bg: linear-gradient(180deg,#0f2 0%,#0b7 100%);
+  --btn-secondary: linear-gradient(180deg,#333,#222);
+}
 
-  body {
-    margin: 0;
-    font-family: Inter, system-ui, Arial, sans-serif;
-    background: radial-gradient(circle at 10% 10%, #071018 0%, #020202 80%);
-    background-color: #fff;
-    color: #e6eef6;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
-  }
+body {
+  margin: 0;
+  font-family: Inter, system-ui, Arial, sans-serif;
+  background: #111; /* dark background */
+  color: #e6eef6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
 
-  h1 { color: var(--neon); text-align: center; }
+h1 { color: var(--neon); text-align: center; margin-top:12px; }
 
-  .game-container {
-    display: flex;
-    flex-direction: row;
-    gap: 20px;
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
+.game-container {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
 
-  canvas {
-    background: linear-gradient(180deg,#001214 0%, #001a0f 100%);
-    border-radius: 12px;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
-    image-rendering: pixelated;
-  }
+canvas {
+  background-color: #222; /* dark gray */
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  image-rendering: pixelated;
+}
 
-  .panel {
-    display: flex;
-    flex-direction: column;
-    width: 280px;
-    padding: 12px;
-    border-radius: 12px;
-    background: var(--panel-bg);
-    gap: 10px;
-  }
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--panel-bg);
+  gap: 10px;
+}
 
-  .row { display: flex; gap: 8px; align-items: center; }
+.row { display: flex; gap: 8px; align-items: center; }
+label { font-size: 13px; color: var(--muted); }
+select { padding: 6px 10px; border-radius: 6px; border: none; }
 
-  label { font-size: 13px; color: var(--muted); }
-  select { padding: 6px 10px; border-radius: 6px; border: none; }
+.mobile-console {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px;
+  background: rgba(0,0,0,0.1);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  gap: 10px;
+}
 
-  .mobile-console {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 12px;
-    background: rgba(0,0,0,0.1);
-    border-top: 1px solid rgba(255,255,255,0.05);
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    box-sizing: border-box;
-    gap: 10px;
-  }
+.dpad {
+  display: grid;
+  grid-template-columns: 50px 50px 50px;
+  grid-template-rows: 50px 50px 50px;
+  gap: 5px;
+}
 
-  .dpad {
-    display: grid;
-    grid-template-columns: 50px 50px 50px;
-    grid-template-rows: 50px 50px 50px;
-    gap: 5px;
-  }
+.dpad button {
+  width: 50px;
+  height: 50px;
+  font-size: 18px;
+}
 
-  .dpad button {
-    width: 50px;
-    height: 50px;
-    font-size: 18px;
-  }
+.console-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
 
-  .console-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
+.console-buttons .btn { width: 60px; }
 
-  .console-buttons .btn { width: 60px; }
+/* Score HUD */
+.score {
+  width: 400px;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-family: monospace;
+}
 
-  /* Desktop */
-  @media(min-width:768px){
-    canvas { width: 400px; height: 400px; }
-    .mobile-console { display: none; }
-  }
+.score .big { font-size: 22px; color: var(--neon); }
+.score .small { font-size: 16px; color: var(--neon); }
 
-  /* Mobile canvas scaling */
-  @media(max-width:767px){
-    canvas { width: 90vw; height: 90vw; }
-    .panel { width: 100%; padding-bottom: 100px; }
-  }
+/* Desktop */
+@media(min-width:768px){
+  canvas { width: 400px; height: 400px; }
+  .mobile-console { display: none; }
+}
 
-  .btn {
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: none;
-    font-weight: 700;
-    cursor: pointer;
-    background: var(--btn-bg);
-    color: #001;
-  }
+/* Mobile canvas scaling */
+@media(max-width:767px){
+  canvas { width: 90vw; height: 90vw; }
+  .panel { width: 100%; padding-bottom: 100px; }
+}
 
-  .btn.secondary {
-    background: var(--btn-secondary);
-    color: #eee;
-  }
+.btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--btn-bg);
+  color: #001;
+}
 
-  .small { font-size: 13px; padding: 6px 10px; }
+.btn.secondary {
+  background: var(--btn-secondary);
+  color: #eee;
+}
+
+.small { font-size: 13px; padding: 6px 10px; }
 </style>
 </head>
 <body>
 
-<h1>Buwaya Snake</h1>
+<h1>Buwaya Snake — Gameboy Edition</h1>
+
+<!-- Score HUD -->
+<div class="score">
+  <div>
+    <div style="font-size:13px;color:var(--muted)">Score</div>
+    <div class="big" id="scoreText">₱0B</div>
+  </div>
+  <div style="text-align:right">
+    <div style="font-size:13px;color:var(--muted)">Best</div>
+    <div id="bestText" class="small">₱0B</div>
+  </div>
+</div>
 
 <div class="game-container">
   <canvas id="gameCanvas" width="400" height="400"></canvas>
@@ -192,6 +214,9 @@ const sndStart=document.getElementById('sndStart');
 const sndGameOver=document.getElementById('sndGameOver');
 const bgm=document.getElementById('bgm');
 
+const scoreText = document.getElementById('scoreText');
+const bestText = document.getElementById('bestText');
+
 let gridSize=20, tileCountX=Math.floor(LOGICAL_SIZE/gridSize), tileCountY=Math.floor(LOGICAL_SIZE/gridSize);
 const headImage=new Image(), foodImage=new Image(), goldFoodImage=new Image();
 headImage.src='buwaya2.png';
@@ -203,27 +228,62 @@ let food=null, goldenFood=null, moveInterval=null, gameRunning=false, paused=fal
 let obstacles=[], obstacleCount=4, frameCounter=0;
 
 function tileRandom(maxX=tileCountX,maxY=tileCountY){ return {x:Math.floor(Math.random()*maxX),y:Math.floor(Math.random()*maxY)};}
-function applyDifficulty(){ const d=difficultySelect.value;
-  switch(d){ case 'easy': speedMs=160; gridSize=24; obstacleCount=2; break;
+
+function applyDifficulty(){ 
+  const d=difficultySelect.value;
+  switch(d){
+    case 'easy': speedMs=160; gridSize=24; obstacleCount=2; break;
     case 'normal': speedMs=110; gridSize=20; obstacleCount=4; break;
     case 'hard': speedMs=85; gridSize=16; obstacleCount=6; break;
     case 'insane': speedMs=60; gridSize=12; obstacleCount=10; break;
-    default: speedMs=110; gridSize=20; obstacleCount=4;}
+    default: speedMs=110; gridSize=20; obstacleCount=4;
+  }
   tileCountX=Math.floor(LOGICAL_SIZE/gridSize); tileCountY=Math.floor(LOGICAL_SIZE/gridSize);
 }
-function adjustCanvasForDPI(){ const DPR=window.devicePixelRatio||1; canvas.width=LOGICAL_SIZE*DPR; canvas.height=LOGICAL_SIZE*DPR; canvas.style.width=LOGICAL_SIZE+'px'; canvas.style.height=LOGICAL_SIZE+'px'; ctx.setTransform(DPR,0,0,DPR,0,0); tileCountX=Math.floor(LOGICAL_SIZE/gridSize); tileCountY=Math.floor(LOGICAL_SIZE/gridSize);}
-function playSound(a){ try{ a.currentTime=0;a.volume=0.9;a.play(); }catch(e){}}
+
+function adjustCanvasForDPI(){ 
+  const DPR=window.devicePixelRatio||1; 
+  canvas.width=LOGICAL_SIZE*DPR; canvas.height=LOGICAL_SIZE*DPR; 
+  canvas.style.width=LOGICAL_SIZE+'px'; canvas.style.height=LOGICAL_SIZE+'px'; 
+  ctx.setTransform(DPR,0,0,DPR,0,0); 
+  tileCountX=Math.floor(LOGICAL_SIZE/gridSize); tileCountY=Math.floor(LOGICAL_SIZE/gridSize);
+}
+
+function playSound(a){ try{ a.currentTime=0;a.volume=0.9;a.play(); }catch(e){} }
+
+function updateScoreDisplay(){
+  scoreText.textContent = `₱${score}B`;
+  if(score > bestScore){ bestScore = score; localStorage.setItem('buwaya_best', bestScore); }
+  bestText.textContent = `₱${bestScore}B`;
+}
 
 function resetGameState(){
   applyDifficulty();
   snake=[{x:Math.floor(tileCountX/2),y:Math.floor(tileCountY/2)}];
   dx=1; dy=0; score=0; obstacles=[];
-  if(obstaclesToggle.checked){ for(let i=0;i<obstacleCount;i++){ let o=tileRandom(); if(o.x===snake[0].x&&o.y===snake[0].y){i--;continue;} obstacles.push(o);}}
-  placeFood(); placeGoldenFood();
+  if(obstaclesToggle.checked){ 
+    for(let i=0;i<obstacleCount;i++){ 
+      let o=tileRandom(); 
+      if(o.x===snake[0].x&&o.y===snake[0].y){i--;continue;} 
+      obstacles.push(o);
+    }
+  }
+  placeFood(); placeGoldenFood(); updateScoreDisplay();
 }
 
-function placeFood(){ let f=tileRandom(); while(snake.some(s=>s.x===f.x&&s.y===f.y)||obstacles.some(o=>o.x===f.x&&o.y===f.y)) f=tileRandom(); food=f; }
-function placeGoldenFood(){ if(Math.random()<0.15){ let g=tileRandom(); while(snake.some(s=>s.x===g.x&&s.y===g.y)||obstacles.some(o=>o.x===g.x&&o.y===g.y)) g=tileRandom(); goldenFood=g; } else goldenFood=null; }
+function placeFood(){ 
+  let f=tileRandom(); 
+  while(snake.some(s=>s.x===f.x&&s.y===f.y)||obstacles.some(o=>o.x===f.x&&o.y===f.y)) f=tileRandom(); 
+  food=f; 
+}
+
+function placeGoldenFood(){ 
+  if(Math.random()<0.15){ 
+    let g=tileRandom(); 
+    while(snake.some(s=>s.x===g.x&&s.y===g.y)||obstacles.some(o=>o.x===g.x&&o.y===g.y)) g=tileRandom(); 
+    goldenFood=g; 
+  } else goldenFood=null; 
+}
 
 function drawRoundedRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); ctx.fill(); }
 
@@ -231,76 +291,133 @@ function draw(){
   if(!snake||snake.length===0)return;
   frameCounter++;
   ctx.clearRect(0,0,LOGICAL_SIZE,LOGICAL_SIZE);
-  ctx.fillStyle='#001212'; ctx.fillRect(0,0,LOGICAL_SIZE,LOGICAL_SIZE);
+  ctx.fillStyle='#222'; ctx.fillRect(0,0,LOGICAL_SIZE,LOGICAL_SIZE);
+
+  // grid effect
   ctx.save(); ctx.globalAlpha=0.03; ctx.fillStyle='#00ff66';
-  for(let gx=0;gx<tileCountX;gx++){ for(let gy=0;gy<tileCountY;gy++){ ctx.fillRect(gx*gridSize+1,gy*gridSize+1,gridSize-2,gridSize-2); } } ctx.restore();
+  for(let gx=0;gx<tileCountX;gx++){ 
+    for(let gy=0;gy<tileCountY;gy++){ 
+      ctx.fillRect(gx*gridSize+1,gy*gridSize+1,gridSize-2,gridSize-2); 
+    } 
+  } 
+  ctx.restore();
 
-  ctx.save(); obstacles.forEach(o=>{ ctx.fillStyle='#331111'; drawRoundedRect(o.x*gridSize+2,o.y*gridSize+2,gridSize-4,gridSize-4,4); ctx.globalAlpha=0.08; ctx.fillStyle='#ff0000'; ctx.fillRect(o.x*gridSize+3,o.y*gridSize+3,gridSize-6,gridSize-6); ctx.globalAlpha=1; }); ctx.restore();
+  // obstacles
+  ctx.save(); 
+  obstacles.forEach(o=>{
+    ctx.fillStyle='#331111'; drawRoundedRect(o.x*gridSize+2,o.y*gridSize+2,gridSize-4,gridSize-4,4); 
+    ctx.globalAlpha=0.08; ctx.fillStyle='#ff0000'; 
+    ctx.fillRect(o.x*gridSize+3,o.y*gridSize+3,gridSize-6,gridSize-6); 
+    ctx.globalAlpha=1;
+  }); 
+  ctx.restore();
 
-  for(let i=snake.length-1;i>=1;i--){ const s=snake[i]; ctx.save(); const fade=0.4+0.6*(i/Math.max(1,snake.length)); ctx.globalAlpha=fade; ctx.fillStyle='#00ff88'; drawRoundedRect(s.x*gridSize+2,s.y*gridSize+2,gridSize-4,gridSize-4,4); ctx.restore(); }
-
-  const head=snake[0]; const hx=head.x*gridSize, hy=head.y*gridSize;
-  const headPulse=Math.sin(frameCounter*0.18)*0.06+1.0; const headSize=(gridSize-4)*headPulse;
-  ctx.save(); ctx.translate(hx+gridSize/2,hy+gridSize/2); let angle=0; if(dx===1)angle=0;if(dx===-1)angle=Math.PI;if(dy===-1)angle=-Math.PI/2;if(dy===1)angle=Math.PI/2;ctx.rotate(angle);
-  if(headImage.complete&&headImage.naturalWidth!==0) ctx.drawImage(headImage,-headSize/2,-headSize/2,headSize,headSize); else{ ctx.fillStyle='#00ff66'; drawRoundedRect(-headSize/2,-headSize/2,headSize,headSize,6);} ctx.restore();
-
-  if(food){ const fx=food.x*gridSize+gridSize/2; const fy=food.y*gridSize+gridSize/2; const bob=Math.sin(frameCounter*0.25)*4; ctx.save(); ctx.translate(fx,fy+bob); const fsize=gridSize-6; if(foodImage.complete) ctx.drawImage(foodImage,-fsize/2,-fsize/2,fsize,fsize); else{ ctx.fillStyle='#ffd700'; drawRoundedRect(-fsize/2,-fsize/2,fsize,fsize,6);} ctx.restore(); }
-
-  if(goldenFood){
-  const gx = goldenFood.x * gridSize + gridSize/2;
-  const gy = goldenFood.y * gridSize + gridSize/2;
-  const bob = Math.cos(frameCounter * 0.35) * 6;
-  const gsize = gridSize - 2;
-
-  ctx.save();
-  ctx.translate(gx, gy + bob);
-
-  // glowing aura
-  ctx.beginPath();
-  ctx.fillStyle = 'rgba(255,215,0,0.12)';
-  ctx.arc(0,0,gsize*0.9,0,Math.PI*2);
-  ctx.fill();
-
-  // draw golden image if loaded, else fallback rectangle
-  if(goldFoodImage.complete && goldFoodImage.naturalWidth !== 0){
-    ctx.drawImage(goldFoodImage, -gsize/2, -gsize/2, gsize, gsize);
-  } else {
-    ctx.fillStyle = '#ffd700';
-    drawRoundedRect(-gsize/2, -gsize/2, gsize, gsize, 6);
+  // snake body
+  for(let i=snake.length-1;i>=1;i--){ 
+    const s=snake[i]; 
+    ctx.save(); 
+    const fade=0.4+0.6*(i/Math.max(1,snake.length)); 
+    ctx.globalAlpha=fade; 
+    ctx.fillStyle='#00ff88'; 
+    drawRoundedRect(s.x*gridSize+2,s.y*gridSize+2,gridSize-4,gridSize-4,4); 
+    ctx.restore(); 
   }
 
+  // snake head
+  const head=snake[0]; const hx=head.x*gridSize, hy=head.y*gridSize;
+  const headPulse=Math.sin(frameCounter*0.18)*0.06+1.0; const headSize=(gridSize-4)*headPulse;
+  ctx.save(); ctx.translate(hx+gridSize/2,hy+gridSize/2); 
+  let angle=0; if(dx===1)angle=0;if(dx===-1)angle=Math.PI;if(dy===-1)angle=-Math.PI/2;if(dy===1)angle=Math.PI/2;
+  ctx.rotate(angle);
+  if(headImage.complete && headImage.naturalWidth!==0) ctx.drawImage(headImage,-headSize/2,-headSize/2,headSize,headSize); 
+  else{ ctx.fillStyle='#00ff66'; drawRoundedRect(-headSize/2,-headSize/2,headSize,headSize,6);} 
   ctx.restore();
-}
 
+  // food
+  if(food){ 
+    const fx=food.x*gridSize+gridSize/2; 
+    const fy=food.y*gridSize+gridSize/2; 
+    const bob=Math.sin(frameCounter*0.25)*4; 
+    ctx.save(); 
+    ctx.translate(fx,fy+bob); 
+    const fsize=gridSize-6; 
+    if(foodImage.complete) ctx.drawImage(foodImage,-fsize/2,-fsize/2,fsize,fsize); 
+    else{ ctx.fillStyle='#ffd700'; drawRoundedRect(-fsize/2,-fsize/2,fsize,fsize,6);} 
+    ctx.restore(); 
+  }
+
+  // golden food
+  if(goldenFood){
+    const gx = goldenFood.x * gridSize + gridSize/2;
+    const gy = goldenFood.y * gridSize + gridSize/2;
+    const bob = Math.cos(frameCounter * 0.35) * 6;
+    const gsize = gridSize - 2;
+
+    ctx.save();
+    ctx.translate(gx, gy + bob);
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(255,215,0,0.12)';
+    ctx.arc(0,0,gsize*0.9,0,Math.PI*2);
+    ctx.fill();
+    if(goldFoodImage.complete && goldFoodImage.naturalWidth !== 0){
+      ctx.drawImage(goldFoodImage, -gsize/2, -gsize/2, gsize, gsize);
+    } else {
+      ctx.fillStyle = '#ffd700';
+      drawRoundedRect(-gsize/2, -gsize/2, gsize, gsize, 6);
+    }
+    ctx.restore();
+  }
+
+  // border
   ctx.save(); ctx.strokeStyle='rgba(0,255,102,0.06)'; ctx.lineWidth=1; ctx.strokeRect(0.5,0.5,LOGICAL_SIZE-1,LOGICAL_SIZE-1); ctx.restore();
 }
 
 /* ---------------- GAME LOOP ---------------- */
-function step(){ if(!gameRunning||paused)return;
+function step(){ 
+  if(!gameRunning||paused)return;
   const head={x:snake[0].x+dx,y:snake[0].y+dy};
   head.x=(head.x+tileCountX)%tileCountX; head.y=(head.y+tileCountY)%tileCountY;
   snake.unshift(head);
   if(obstacles.some(o=>o.x===head.x&&o.y===head.y)) return endGame();
   for(let i=1;i<snake.length;i++){ if(head.x===snake[i].x&&head.y===snake[i].y) return endGame(); }
-  if(food && head.x===food.x && head.y===food.y){ score++; playSound(sndEat); placeFood(); } else snake.pop();
+  if(food && head.x===food.x && head.y===food.y){ 
+    score++; playSound(sndEat); placeFood(); updateScoreDisplay(); 
+  } else snake.pop();
 }
 
-function endGame(){ gameRunning=false; clearInterval(moveInterval); playSound(sndGameOver); bgm.pause(); alert('Game Over');}
+function endGame(){ 
+  gameRunning=false; clearInterval(moveInterval); playSound(sndGameOver); bgm.pause(); 
+  alert('Game Over');
+}
 
 /* ---------------- INPUT ---------------- */
 function changeDirection(nx,ny){ if(nx===-dx&&ny===-dy)return; dx=nx; dy=ny; }
 upBtn.onclick=()=>changeDirection(0,-1); downBtn.onclick=()=>changeDirection(0,1); leftBtn.onclick=()=>changeDirection(-1,0); rightBtn.onclick=()=>changeDirection(1,0);
 
-startBtnMobile.onclick=()=>{ if(gameRunning) return; resetGameState(); gameRunning=true; paused=false; playSound(sndStart); bgm.currentTime=0; bgm.volume=0.25; try{bgm.play();}catch(e){}; moveInterval=setInterval(step,speedMs);}
-pauseBtnMobile.onclick=()=>{ if(!gameRunning)return; paused=!paused; pauseBtnMobile.textContent=paused?'RESUME':'PAUSE'; if(paused) bgm.pause(); else try{bgm.play();}catch(e){};}
-resetBtnMobile.onclick=()=>{ clearInterval(moveInterval); gameRunning=false; paused=false; resetGameState(); bgm.pause(); bgm.currentTime=0; }
+startBtnMobile.onclick=()=>{ 
+  if(gameRunning) return; resetGameState(); gameRunning=true; paused=false; playSound(sndStart); 
+  bgm.currentTime=0; bgm.volume=0.25; try{bgm.play();}catch(e){}; 
+  moveInterval=setInterval(step,speedMs);
+}
+pauseBtnMobile.onclick=()=>{ 
+  if(!gameRunning)return; paused=!paused; pauseBtnMobile.textContent=paused?'RESUME':'PAUSE'; 
+  if(paused) bgm.pause(); else try{bgm.play();}catch(e){}
+}
+resetBtnMobile.onclick=()=>{ 
+  clearInterval(moveInterval); gameRunning=false; paused=false; resetGameState(); bgm.pause(); bgm.currentTime=0; 
+}
 
 difficultySelect.addEventListener('change',()=>resetGameState());
 obstaclesToggle.addEventListener('change',()=>resetGameState());
 
 let touchStartX=0,touchStartY=0;
 canvas.addEventListener('touchstart',e=>{ const t=e.touches[0]; touchStartX=t.clientX; touchStartY=t.clientY; });
-canvas.addEventListener('touchend',e=>{ if(!gameRunning)return; const t=e.changedTouches[0]; const dxT=t.clientX-touchStartX, dyT=t.clientY-touchStartY; if(Math.abs(dxT)>Math.abs(dyT)){ if(dxT>20) changeDirection(1,0); else if(dxT<-20) changeDirection(-1,0);} else{ if(dyT>20) changeDirection(0,1); else if(dyT<-20) changeDirection(0,-1);} });
+canvas.addEventListener('touchend',e=>{ 
+  if(!gameRunning)return; const t=e.changedTouches[0]; 
+  const dxT=t.clientX-touchStartX, dyT=t.clientY-touchStartY; 
+  if(Math.abs(dxT)>Math.abs(dyT)){ if(dxT>20) changeDirection(1,0); else if(dxT<-20) changeDirection(-1,0);} 
+  else{ if(dyT>20) changeDirection(0,1); else if(dyT<-20) changeDirection(0,-1);} 
+});
 
 /* ---------------- INIT ---------------- */
 applyDifficulty(); adjustCanvasForDPI(); resetGameState();
