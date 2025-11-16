@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buwaya Snake — Gameboy Style</title>
+<style>
+  :root {
+    --neon: #00ff66;
+    --muted: #9aa0a6;
+    --panel-bg: rgba(0,0,0,0.05);
+    --btn-bg: linear-gradient(180deg,#0f2 0%,#0b7 100%);
+    --btn-secondary: linear-gradient(180deg,#333,#222);
+  }
+
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, Arial, sans-serif;
+    background: radial-gradient(circle at 10% 10%, #071018 0%, #020202 50%);
+    color: #e6eef6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+  }
+
+  .game-container {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  canvas {
+    background: linear-gradient(180deg,#001214 0%, #001a0f 100%);
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    image-rendering: pixelated;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    width: 280px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--panel-bg);
+    gap: 10px;
+  }
+
+  .score {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.25);
+  }
+
+  .score .big {
+    font-size: 20px;
+    color: var(--neon);
+    font-weight: 800;
+  }
+
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--btn-bg);
+    color: #001;
+  }
+
+  .btn.secondary {
+    background: var(--btn-secondary);
+    color: #eee;
+  }
+
+  .small { font-size: 13px; padding: 6px 10px; }
+
+  label { font-size: 13px; color: var(--muted); }
+
+  select { padding: 6px 10px; border-radius: 6px; border: none; }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .hint {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .badge {
+    background: linear-gradient(90deg,#ffd700,#ff8c00);
+    padding: 6px 8px;
+    border-radius: 8px;
+    color: #111;
+    font-weight: 700;
+  }
+
+  /* Mobile console panel */
+  @media (max-width: 767px) {
+    .game-container { flex-direction: column; align-items: center; }
+    canvas { width: 90vw; height: 90vw; }
+    .panel { width: 100%; order: 2; }
+    .mobile-console {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 12px;
+      background: rgba(0,0,0,0.1);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      box-sizing: border-box;
+      gap: 10px;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: 50px 50px 50px;
+      grid-template-rows: 50px 50px 50px;
+      gap: 5px;
+    }
+    .dpad button {
+      width: 50px;
+      height: 50px;
+      font-size: 18px;
+    }
+    .console-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .console-buttons .btn { width: 60px; }
+    .panel { padding-bottom: 100px; }
+  }
+</style>
+</head>
+<body>
+
+<h1 style="color:var(--neon);text-align:center;">Buwaya Snake — Gameboy Edition</h1>
+
+<div class="game-container">
+  <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+  <div class="panel">
+    <div class="score">
+      <div>
+        <div style="font-size:13px;color:var(--muted)">Score</div>
+        <div class="big" id="scoreText">₱0B</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:13px;color:var(--muted)">Best</div>
+        <div id="bestText" class="small">₱0B</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="startBtn" class="btn">START</button>
+      <button id="pauseBtn" class="btn secondary small">PAUSE</button>
+      <button id="resetBtn" class="btn secondary small">RESET</button>
+    </div>
+
+    <div class="row">
+      <label>Difficulty</label>
+      <select id="difficulty">
+        <option value="easy">Easy</option>
+        <option value="normal" selected>Normal</option>
+        <option value="hard">Hard</option>
+        <option value="insane">Insane</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <label>Options</label>
+      <input type="checkbox" id="obstaclesToggle" checked> Obstacles
+    </div>
+
+    <div class="hint">Swipe on canvas (mobile) • Arrow keys (desktop)</div>
+
+    <hr style="border:none;border-top:1px solid rgba(255,255,255,0.03);margin:12px 0;">
+
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div class="badge" id="eventBadge">No Event</div>
+      <div style="flex:1"></div>
+      <div style="font-size:12px;color:var(--muted)">v1.0 • Tofu Moto</div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile console -->
+<div class="mobile-console">
+  <div class="dpad">
+    <div></div><button id="upBtn">⬆</button><div></div>
+    <button id="leftBtn">⬅</button><div></div><button id="rightBtn">➡</button>
+    <div></div><button id="downBtn">⬇</button><div></div>
+  </div>
+  <div class="console-buttons">
+    <button id="startBtnMobile" class="btn small">START</button>
+    <button id="pauseBtnMobile" class="btn secondary small">PAUSE</button>
+    <button id="resetBtnMobile" class="btn secondary small">RESET</button>
+  </div>
+</div>
+
+<!-- Audio assets (optional) -->
+<audio id="sndEat" src="eat.wav" preload="auto"></audio>
+<audio id="sndStart" src="start.wav" preload="auto"></audio>
+<audio id="sndGameOver" src="gameover.wav" preload="auto"></audio>
+<audio id="bgm" src="bgm.mp3" preload="auto" loop></audio>
+
+<script>
+/* ------------------ GAME LOGIC ------------------ */
+const LOGICAL_SIZE = 400;
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const scoreText = document.getElementById('scoreText');
+const bestText = document.getElementById('bestText');
+const startBtn = document.getElementById('startBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const resetBtn = document.getElementById('resetBtn');
+const upBtn = document.getElementById('upBtn');
+const downBtn = document.getElementById('downBtn');
+const leftBtn = document.getElementById('leftBtn');
+const rightBtn = document.getElementById('rightBtn');
+const difficultySelect = document.getElementById('difficulty');
+const obstaclesToggle = document.getElementById('obstaclesToggle');
+const eventBadge = document.getElementById('eventBadge');
+
+/* Mobile buttons */
+const startBtnMobile = document.getElementById('startBtnMobile');
+const pauseBtnMobile = document.getElementById('pauseBtnMobile');
+const resetBtnMobile = document.getElementById('resetBtnMobile');
+
+const sndEat = document.getElementById('sndEat');
+const sndStart = document.getElementById('sndStart');
+const sndGameOver = document.getElementById('sndGameOver');
+const bgm = document.getElementById('bgm');
+
+let gridSize = 20;
+let tileCountX = Math.floor(LOGICAL_SIZE / gridSize);
+let tileCountY = Math.floor(LOGICAL_SIZE / gridSize);
+
+const headImage = new Image();
+const foodImage = new Image();
+const goldFoodImage = new Image();
+headImage.src = 'buwaya2.png';
+foodImage.src = 'money.png';
+goldFoodImage.src = 'money_gold.png';
+
+let snake=[], dx=1, dy=0, score=0, bestScore=Number(localStorage.getItem('buwaya_best')||0);
+bestText.textContent = `₱${bestScore}B`;
+let food=null, goldenFood=null, moveInterval=null, gameRunning=false, paused=false, speedMs=120, obstacles=[], obstacleCount=4;
+let eventActive=null, eventTimer=0, frameCounter=0;
+
+/* ------------------ UTILITIES ------------------ */
+function tileRandom(maxX=tileCountX,maxY=tileCountY){ return { x: Math.floor(Math.random()*maxX), y: Math.floor(Math.random()*maxY) }; }
+function playSound(a){ try{ a.currentTime=0;a.volume=0.9;a.play(); }catch(e){} }
+function updateScoreText(){ scoreText.textContent = `₱${score}B`; }
+function applyDifficulty(){
+  const d=difficultySelect.value;
+  switch(d){ case 'easy': speedMs=160; gridSize=24; obstacleCount=2; break;
+    case 'normal': speedMs=110; gridSize=20; obstacleCount=4; break;
+    case 'hard': speedMs=85; gridSize=16; obstacleCount=6; break;
+    case 'insane': speedMs=60; gridSize=12; obstacleCount=10; break;
+    default: speedMs=110; gridSize=20; obstacleCount=4;}
+  tileCountX=Math.floor(LOGICAL_SIZE/gridSize);
+  tileCountY=Math.floor(LOGICAL_SIZE/gridSize);
+}
+function adjustCanvasForDPI(){
+  const DPR = window.devicePixelRatio||1;
+  canvas.width = LOGICAL_SIZE*DPR;
+  canvas.height = LOGICAL_SIZE*DPR;
+  canvas.style.width = LOGICAL_SIZE+'px';
+  canvas.style.height = LOGICAL_SIZE+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  tileCountX=Math.floor(LOGICAL_SIZE/gridSize);
+  tileCountY=Math.floor(LOGICAL_SIZE/gridSize);
+}
+
+/* ------------------ GAME STATE ------------------ */
+function resetGameState(){
+  applyDifficulty();
+  snake=[{x:Math.floor(tileCountX/2),y:Math.floor(tileCountY/2)}];
+  dx=1; dy=0; score=0; eventActive=null; eventTimer=0; obstacles=[];
+  if(obstaclesToggle.checked){
+    for(let i=0;i<obstacleCount;i++){
+      let o=tileRandom();
+      if(o.x===snake[0].x&&o.y===snake[0].y){i--;continue;}
+      obstacles.push(o);
+    }
+  }
+  placeFood(); placeGoldenFood(); updateScoreText(); eventBadge.textContent='No Event';
+}
+
+function placeFood(){ let f=tileRandom();
+  while(snake.some(s=>s.x===f.x&&s.y===f.y)||obstacles.some(o=>o.x===f.x&&o.y===f.y)||(goldenFood&&goldenFood.x===f.x&&goldenFood.y===f.y)) f=tileRandom();
+  food=f;
+}
+
+function placeGoldenFood(){
+  if(Math.random()<0.15){
+    let g=tileRandom();
+    while(snake.some(s=>s.x===g.x&&s.y===g.y)||obstacles.some(o=>o.x===g.x&&o.y===g.y)||(food&&food.x===g.x&&food.y===g.y)) g=tileRandom();
+    goldenFood=g;
+  } else goldenFood=null;
+}
+
+/* ------------------ DRAWING ------------------ */
+function drawRoundedRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); ctx.fill(); }
+
+function draw(){
+  if(!snake||snake.length===0) return;
+  frameCounter++;
+  ctx.clearRect(0,0,LOGICAL_SIZE,LOGICAL_SIZE);
+  ctx.fillStyle='#001212';
+  ctx.fillRect(0,0,LOGICAL_SIZE,LOGICAL_SIZE);
+
+  // faint grid
+  ctx.save(); ctx.globalAlpha=0.03; ctx.fillStyle='#00ff66';
+  for(let gx=0;gx<tileCountX;gx++){ for(let gy=0;gy<tileCountY;gy++){ ctx.fillRect(gx*gridSize+1,gy*gridSize+1,gridSize-2,gridSize-2); } }
+  ctx.restore();
+
+  // obstacles
+  ctx.save();
+  obstacles.forEach(o=>{ctx.fillStyle='#331111';drawRoundedRect(o.x*gridSize+2,o.y*gridSize+2,gridSize-4,gridSize-4,4); ctx.globalAlpha=0.08; ctx.fillStyle='#ff0000'; ctx.fillRect(o.x*gridSize+3,o.y*gridSize+3,gridSize-6,gridSize-6); ctx.globalAlpha=1;});
+  ctx.restore();
+
+  // snake body
+  for(let i=snake.length-1;i>=1;i--){ const seg=snake[i]; const sx=seg.x*gridSize,sy=seg.y*gridSize; ctx.save(); const fade=0.4+0.6*(i/Math.max(1,snake.length)); ctx.globalAlpha=fade; ctx.fillStyle='#00ff88'; drawRoundedRect(sx+2,sy+2,gridSize-4,gridSize-4,4); ctx.restore(); }
+
+  // head
+  const head=snake[0]; const hx=head.x*gridSize,hy=head.y*gridSize;
+  const headPulse=Math.sin(frameCounter*0.18)*0.06+1.0; const headSize=(gridSize-4)*headPulse;
+  ctx.save(); ctx.translate(hx+gridSize/2,hy+gridSize/2); let angle=0; if(dx===1)angle=0;if(dx===-1)angle=Math.PI;if(dy===-1)angle=-Math.PI/2;if(dy===1)angle=Math.PI/2;ctx.rotate(angle);
+  if(headImage.complete&&headImage.naturalWidth!==0)ctx.drawImage(headImage,-headSize/2,-headSize/2,headSize,headSize);else{ctx.fillStyle='#00ff66';drawRoundedRect(-headSize/2,-headSize/2,headSize,headSize,6);}
+  ctx.restore();
+
+  // normal food
+  if(food){ const fx=food.x*gridSize+gridSize/2; const fy=food.y*gridSize+gridSize/2; const bob=Math.sin(frameCounter*0.25)*4; const spin=(frameCounter*0.06)%(Math.PI*2);
+    ctx.save(); ctx.translate(fx,fy+bob); ctx.rotate(spin); const fsize=gridSize-6; if(foodImage.complete&&foodImage.naturalWidth!==0) ctx.drawImage(foodImage,-fsize/2,-fsize/2,fsize,fsize); else{ctx.fillStyle='#ffd700';drawRoundedRect(-fsize/2,-fsize/2,fsize,fsize,6);} ctx.restore();
+  }
+
+  // golden food
+  if(goldenFood){ const gx=goldenFood.x*gridSize+gridSize/2; const gy=goldenFood.y*gridSize+gridSize/2; const bob=Math.cos(frameCounter*0.35)*6;
+    ctx.save(); ctx.translate(gx,gy+bob); const gsize=gridSize-2; ctx.beginPath(); ctx.fillStyle='rgba(255,215,0,0.12)'; ctx.arc(0,0,gsize*0.9,0,Math.PI*2); ctx.fill();
+    if(goldFoodImage.complete&&goldFoodImage.naturalWidth!==0)ctx.drawImage(goldFoodImage,-gsize/2,-gsize/2,gsize,gsize); else{ctx.fillStyle='#ffd700';drawRoundedRect(-gsize/2,-gsize/2,gsize,gsize,6);} ctx.restore();
+  }
+
+  // border
+  ctx.save(); ctx.strokeStyle='rgba(0,255,102,0.06)'; ctx.lineWidth=1; ctx.strokeRect(0.5,0.5,LOGICAL_SIZE-1,LOGICAL_SIZE-1); ctx.restore();
+}
+
+/* ------------------ GAME LOOP ------------------ */
+function step(){
+  if(!gameRunning||paused) return;
+  const head={x:snake[0].x+dx,y:snake[0].y+dy};
+  head.x=(head.x+tileCountX)%tileCountX;
+  head.y=(head.y+tileCountY)%tileCountY;
+
+  if(obstaclesToggle.checked && Math.random()<0.1){ obstacles.forEach(o=>{ if(Math.random()<0.12){ const dir=Math.floor(Math.random()*4); const nx=(o.x+(dir===0?1:dir===1?-1:0)+tileCountX)%tileCountX; const ny=(o.y+(dir===2?1:dir===3?-1:0)+tileCountY)%tileCountY; if(!(nx===head.x&&ny===head.y)){o.x=nx;o.y=ny;} } });}
+
+  snake.unshift(head);
+
+  if(obstacles.some(o=>o.x===head.x&&o.y===head.y)) return endGame();
+  for(let i=1;i<snake.length;i++){ if(head.x===snake[i].x&&head.y===snake[i].y) return endGame(); }
+
+  if(goldenFood && head.x===goldenFood.x && head.y===goldenFood.y){ score+=5; playSound(sndEat); goldenFood=null; for(let i=0;i<2;i++) placeFood(); updateScoreText(); maybeTriggerEvent(); }
+  else if(food && head.x===food.x && head.y===food.y){ const gained=(eventActive==='double')?2:1; score+=gained; playSound(sndEat); placeFood(); if(Math.random()<0.12) placeGoldenFood(); updateScoreText();}
+  else snake.pop();
+
+  if(eventActive){ eventTimer--; if(eventTimer<=0){ eventActive=null; eventBadge.textContent='No Event'; } }
+}
+
+function maybeTriggerEvent(){ const r=Math.random(); if(r<0.08){ eventActive='double'; eventTimer=Math.floor(12+Math.random()*12); eventBadge.textContent='DOUBLE ₱ (x2)'; } else if(r>=0.08&&r<0.14){ eventActive='gold'; eventTimer=Math.floor(8+Math.random()*10); eventBadge.textContent='GOLDEN RAIN'; placeGoldenFood(); } }
+
+function endGame(){ gameRunning=false; clearInterval(moveInterval); playSound(sndGameOver); bgm.pause(); if(score>bestScore){ bestScore=score; localStorage.setItem('buwaya_best',bestScore); bestText.textContent=`₱${bestScore}B`; setTimeout(()=>alert(`Game Over — NEW RECORD! ₱${score}B`),10); } else setTimeout(()=>alert(`Game Over — Final Score: ₱${score}B`),10); }
+
+/* ------------------ INPUT ------------------ */
+function changeDirection(newDx,newDy){ if(newDx===-dx&&newDy===-dy) return; dx=newDx; dy=newDy; }
+document.addEventListener('keydown',e=>{ if(!gameRunning) return; if(e.key==='ArrowLeft') changeDirection(-1,0); if(e.key==='ArrowRight') changeDirection(1,0); if(e.key==='ArrowUp') changeDirection(0,-1); if(e.key==='ArrowDown') changeDirection(0,1); });
+
+upBtn.onclick=()=>changeDirection(0,-1);
+downBtn.onclick=()=>changeDirection(0,1);
+leftBtn.onclick=()=>changeDirection(-1,0);
+rightBtn.onclick=()=>changeDirection(1,0);
+
+/* mobile console buttons */
+startBtnMobile.onclick = startBtn.onclick = ()=>{
+  if(gameRunning) return; resetGameState(); gameRunning=true; paused=false; playSound(sndStart); setTimeout(()=>{ try{ bgm.currentTime=0; bgm.volume=0.25; bgm.play(); }catch(e){} },200); if(moveInterval) clearInterval(moveInterval); moveInterval=setInterval(step,speedMs);
+};
+pauseBtnMobile.onclick = pauseBtn.onclick = ()=>{
+  if(!gameRunning) return; paused=!paused; pauseBtn.textContent=paused?'RESUME':'PAUSE'; pauseBtnMobile.textContent=paused?'RESUME':'PAUSE'; if(paused) bgm.pause(); else try{bgm.play();}catch(e){}
+};
+resetBtnMobile.onclick = resetBtn.onclick = ()=>{ clearInterval(moveInterval); gameRunning=false; paused=false; resetGameState(); bgm.pause(); bgm.currentTime=0; };
+
+difficultySelect.addEventListener('change',()=>resetGameState());
+obstaclesToggle.addEventListener('change',()=>resetGameState());
+
+/* touch swipe */
+let touchStartX=0,touchStartY=0;
+canvas.addEventListener('touchstart',e=>{ const t=e.touches[0]; touchStartX=t.clientX; touchStartY=t.clientY; });
+canvas.addEventListener('touchend',e=>{ if(!gameRunning) return; const t=e.changedTouches[0]; const dxT=t.clientX-touchStartX, dyT=t.clientY-touchStartY; if(Math.abs(dxT)>Math.abs(dyT)){ if(dxT>20) changeDirection(1,0); else if(dxT<-20) changeDirection(-1,0); } else { if(dyT>20) changeDirection(0,1); else if(dyT<-20) changeDirection(0,-1); } });
+
+/* ------------------ INIT ------------------ */
+applyDifficulty(); adjustCanvasForDPI(); resetGameState();
+(function animLoop(){ draw(); requestAnimationFrame(animLoop); })();
+setInterval(()=>{ if(!goldenFood && Math.random()<0.03) placeGoldenFood(); },2000);
+</script>
+</body>
+</html>
